@@ -46,7 +46,7 @@ def direct(uri):
         cid = uri.split('/ipfs/', 1)[1]; urls = [uri] + [g + cid for g in GATEWAYS]
     for u in urls:
         try:
-            r = requests.get(u, timeout=20)
+            r = requests.get(u, timeout=8)
             if r.status_code == 200 and r.text.lstrip().startswith('{'):
                 return parse_traits(r.json())
         except Exception:
@@ -75,11 +75,19 @@ def fetch(col):
         time.sleep(.25)
     missing = [p for p in out if not p['traits']]
     if missing:
-        print(f'  {len(missing)} pieces came without traits; reading those straight from their own links')
         from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(16) as ex:
-            for p, t in zip(missing, ex.map(lambda p: direct(p['uri']), missing)):
-                p['traits'] = t
+        print(f'  {len(missing)} pieces came without traits; testing their own links on 40 pieces first')
+        with ThreadPoolExecutor(20) as ex:
+            probe = missing[:40]
+            for p, t in zip(probe, ex.map(lambda p: direct(p['uri']), probe)): p['traits'] = t
+            ok = sum(1 for p in probe if p['traits'])
+            print(f'  {ok}/40 links worked')
+            if ok >= 10:
+                rest = missing[40:3000]       # a 3,000-piece sample is plenty for the analysis
+                print(f'  reading {len(rest)} more')
+                for p, t in zip(rest, ex.map(lambda p: direct(p['uri']), rest)): p['traits'] = t
+            else:
+                print('  links are not answering; skipping this collection for now')
     for p in out: p.pop('uri', None)
     return out
 

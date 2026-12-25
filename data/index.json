@@ -1,1 +1,20 @@
-[]
+[
+ {
+  "slug": "mfers",
+  "title": "mfers",
+  "n": 9950,
+  "health": 75,
+  "verdict": "Healthy",
+  "cover": "https://nft2-cdn.alchemy.com/cdn-cgi/image/width=250,height=250,fit=scale-down/eth-mainnet/2a59f7b14642b4888a4ea83eac40f70a",
+  "types": 15
+ },
+ {
+  "slug": "cryptoadz",
+  "title": "CrypToadz",
+  "n": 7025,
+  "health": 78,
+  "verdict": "Healthy",
+  "cover": "https://res.cloudinary.com/alchemyapi/image/upload/thumbnailv2/eth-mainnet/0b8a48f789f294c73c709e8ac856b8b5",
+  "types": 11
+ }
+]

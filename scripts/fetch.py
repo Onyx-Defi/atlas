@@ -20,28 +20,67 @@ def get(params, tries=6):
         time.sleep(2 ** i)
     raise RuntimeError('Alchemy kept failing')
 
+GATEWAYS = ['https://ipfs.io/ipfs/', 'https://cloudflare-ipfs.com/ipfs/', 'https://gateway.pinata.cloud/ipfs/', 'https://dweb.link/ipfs/', 'https://nftstorage.link/ipfs/']
+
+def parse_traits(meta):
+    if isinstance(meta, str):
+        try: meta = json.loads(meta)
+        except Exception: return {}
+    if not isinstance(meta, dict): return {}
+    attrs = meta.get('attributes') or meta.get('traits') or meta.get('properties') or []
+    traits = {}
+    if isinstance(attrs, dict):
+        attrs = [{'trait_type': k, 'value': v} for k, v in attrs.items()]
+    if isinstance(attrs, list):
+        for a in attrs:
+            if isinstance(a, dict):
+                t = a.get('trait_type') or a.get('type') or a.get('key') or a.get('name')
+                if t not in (None, ''): traits[str(t)] = str(a.get('value'))
+    return traits
+
+def direct(uri):
+    """Read the metadata file straight from its own link (used only when Alchemy has no traits for a piece)."""
+    if not uri: return {}
+    urls = [g + uri.split('ipfs://', 1)[1].removeprefix('ipfs/') for g in GATEWAYS] if uri.startswith('ipfs://') else [uri]
+    if '/ipfs/' in uri and not uri.startswith('ipfs://'):
+        cid = uri.split('/ipfs/', 1)[1]; urls = [uri] + [g + cid for g in GATEWAYS]
+    for u in urls:
+        try:
+            r = requests.get(u, timeout=20)
+            if r.status_code == 200 and r.text.lstrip().startswith('{'):
+                return parse_traits(r.json())
+        except Exception:
+            pass
+    return {}
+
 def fetch(col):
-    out, page = [], None
+    out, page, shown = [], None, False
     while True:
         params = {'contractAddress': col['contract'], 'withMetadata': 'true', 'limit': 100}
         if page: params['startToken'] = page
         d = get(params)
         for n in d.get('nfts', []):
-            meta = (n.get('raw') or {}).get('metadata') or {}
-            attrs = meta.get('attributes') or []
-            traits = {}
-            if isinstance(attrs, list):
-                for a in attrs:
-                    if isinstance(a, dict) and a.get('trait_type') not in (None, ''):
-                        traits[str(a['trait_type'])] = str(a.get('value'))
+            raw = n.get('raw') or {}
+            traits = parse_traits(raw.get('metadata'))
+            if not shown:   # one sample line so we can see what Alchemy sends (no secrets in it)
+                print('  sample piece keys:', sorted(n.keys()), '| raw keys:', sorted(raw.keys()), '| traits found:', len(traits),
+                      '| metadata error:', raw.get('error'), '| token uri:', (raw.get('tokenUri') or '')[:80]); shown = True
             img = n.get('image') or {}
-            out.append({'id': n.get('tokenId'), 'traits': traits,
+            out.append({'id': n.get('tokenId'), 'traits': traits, 'uri': raw.get('tokenUri') or '',
                         'img': img.get('thumbnailUrl') or img.get('pngUrl') or img.get('cachedUrl') or ''})
         page = d.get('pageKey')
         print(f"  {col['slug']}: {len(out)} pieces so far")
         if not page:
             break
         time.sleep(.25)
+    missing = [p for p in out if not p['traits']]
+    if missing:
+        print(f'  {len(missing)} pieces came without traits; reading those straight from their own links')
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(16) as ex:
+            for p, t in zip(missing, ex.map(lambda p: direct(p['uri']), missing)):
+                p['traits'] = t
+    for p in out: p.pop('uri', None)
     return out
 
 refresh = '--refresh' in sys.argv

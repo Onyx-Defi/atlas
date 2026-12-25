@@ -32,6 +32,7 @@ def colour_name(rgb):
 def analyse(col, pieces):
     pieces = [p for p in pieces if p['traits']]
     n = len(pieces)
+    if not n: return {'n': 0}
     types = sorted({t for p in pieces for t in p['traits']})
     for p in pieces:
         for t in types: p['traits'].setdefault(t, 'None')

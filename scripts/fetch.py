@@ -9,13 +9,14 @@ ROOT = f'https://eth-mainnet.g.alchemy.com/nft/v3/{KEY}'
 BASE = ROOT + '/getNFTsForContract'
 os.makedirs('data/raw', exist_ok=True)
 
-def get(params, tries=6, url=None):
+def get(params, tries=5, url=None):
     for i in range(tries):
         try:
             r = requests.get(url or BASE, params=params, timeout=60)
             if r.status_code == 200:
                 return r.json()
-            print(f'  HTTP {r.status_code}, retrying')
+            print(f'  HTTP {r.status_code}: {r.text[:160]!r}')
+            if r.status_code in (400, 401, 403, 404): break     # retrying will not help
         except requests.RequestException as e:
             print('  network error, retrying:', type(e).__name__)
         time.sleep(2 ** i)
@@ -92,36 +93,28 @@ def fetch(col):
     for p in out: p.pop('uri', None)
     return out
 
-def resolve(col):
-    """Find a collection's contract by name: only OpenSea-verified ERC-721 contracts, exact name first, then the biggest."""
-    d = get({'query': col['search']}, url=ROOT + '/searchContractMetadata')
-    best = []
-    for c in d.get('contracts', []):
-        os_ = c.get('openSeaMetadata') or {}
-        if os_.get('safelistRequestStatus') != 'verified' or c.get('tokenType') != 'ERC721':
-            continue
-        names = {(c.get('name') or '').lower(), (os_.get('collectionName') or '').lower()}
-        exact = col['search'].lower() in names
-        best.append((exact, int(c.get('totalSupply') or 0), c['address'], os_.get('collectionName') or c.get('name')))
-    if not best:
-        print(f"  could not find a verified contract for {col['search']}"); return None
-    best.sort(reverse=True); exact, supply, addr, name = best[0]
-    print(f"  {col['search']} -> {name} {addr} (supply {supply}{', exact name' if exact else ''})")
-    return addr
+def check(col):
+    """Print what the contract calls itself, so a wrong address is easy to spot in the log."""
+    try:
+        d = get({'contractAddress': col['contract']}, url=ROOT + '/getContractMetadata', tries=2)
+        os_ = d.get('openSeaMetadata') or {}
+        print(f"  {col['slug']}: contract says '{d.get('name')}' / OpenSea '{os_.get('collectionName')}', supply {d.get('totalSupply')}, {d.get('tokenType')}")
+    except Exception as e:
+        print(f"  {col['slug']}: could not read contract info ({e})")
 
 refresh = '--refresh' in sys.argv
 resolved = json.load(open('data/contracts.json')) if os.path.exists('data/contracts.json') else {}
 for col in json.load(open('collections.json')):
     if not col.get('contract'):
-        col['contract'] = resolved.get(col['slug']) or resolve(col)
-        if not col['contract']: continue
+        print('no contract for', col['slug']); continue
     resolved[col['slug']] = col['contract']
     json.dump(resolved, open('data/contracts.json', 'w'), indent=1)
     path = f"data/raw/{col['slug']}.json"
     if os.path.exists(path) and not refresh:
         print('already have', col['slug']); continue
-    print('fetching', col['slug'])
-    pieces = fetch(col)
+    print('fetching', col['slug']); check(col)
+    try: pieces = fetch(col)
+    except Exception as e: print(f"  skipped {col['slug']}: {e}"); continue
     with_traits = sum(1 for p in pieces if p['traits'])
     print(f"  done: {len(pieces)} pieces, {with_traits} with traits")
     json.dump(pieces, open(path, 'w'), separators=(',', ':'))

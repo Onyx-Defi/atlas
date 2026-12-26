@@ -8,7 +8,7 @@ random.seed(42)
 
 def colour_of(url):
     try:
-        r = requests.get(url, timeout=20)
+        r = requests.get(url, timeout=10)
         im = Image.open(io.BytesIO(r.content)).convert('RGB').resize((24, 24))
         a = np.asarray(im).reshape(-1, 3) / 255.
         return a.mean(0).tolist()
@@ -63,7 +63,10 @@ def analyse(col, pieces):
                 if hit: break
         if len(gems) >= 6: break
     # colour families from a sample of thumbnails
-    sample = random.sample(pieces, min(300, n)); cols = [(p, colour_of(p['img'])) for p in sample if p['img']]
+    sample = [p for p in random.sample(pieces, min(300, n)) if p['img']]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(16) as ex:                 # 16 downloads at once instead of one by one
+        cols = list(zip(sample, ex.map(lambda p: colour_of(p['img']), sample)))
     cols = [(p, c) for p, c in cols if c]
     clusters = []
     if len(cols) >= 30:

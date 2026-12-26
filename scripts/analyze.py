@@ -115,3 +115,45 @@ for col in json.load(open('collections.json')):
     index.append({k: res[k] for k in ('slug', 'title', 'n')} | {'health': res['health']['score'], 'verdict': res['health']['verdict'], 'cover': res['top10'][0]['img'], 'types': len(res['types'])})
     print(f"{col['slug']}: {res['n']} pieces, health {res['health']['score']} ({res['health']['verdict']})")
 json.dump(index, open('data/index.json', 'w'), indent=1)
+
+
+# ---------------------------------------------------------------- site pack: one summary file + an image sheet per collection
+# The website can't rely on loading NFT images from other sites, so GitHub downloads just the images the site shows
+# (ten rarest, hidden gems, one example per trait value) into data/sprites/<slug>.png, 96px each.
+def site_pack():
+    from concurrent.futures import ThreadPoolExecutor
+    os.makedirs('data/sprites', exist_ok=True)
+    out = []
+    def thumb(url):
+        try:
+            r = requests.get(url, timeout=15)
+            return Image.open(io.BytesIO(r.content)).convert('RGB').resize((96, 96), Image.LANCZOS)
+        except Exception:
+            return None
+    for entry in json.load(open('data/index.json')):
+        d = json.load(open(f"data/{entry['slug']}.json")); urls = []
+        def cell(url):
+            urls.append(url); return len(urls) - 1
+        top10 = [{'id': p['id'], 'score': p['score'], 'c': cell(p['img'])} for p in d['top10']]
+        gems = [{'id': g['id'], 'why': g['why'], 'c': cell(g['img'])} for g in d['gems']]
+        # the trait chart: the trait type with a readable number of values (3-14), most even first
+        charts = [c for c in d['charts'] if 3 <= len(c['values']) <= 14 and not (c['values'][0]['name'] == 'None' and c['values'][0]['count'] > .5 * d['n'])] or [c for c in d['charts'] if 3 <= len(c['values']) <= 14] or d['charts']
+        ch = max(charts, key=lambda c: len(c['values']) - abs(len(c['values']) - 9))
+        ti = d['types'].index(ch['type'])
+        example = {}
+        for p in d['pieces']:
+            example.setdefault(p['t'][ti], p['img'])
+        items = [{'name': v['name'], 'count': v['count'], 'c': cell(example.get(v['name'], ''))} for v in ch['values'][:9]]
+        with ThreadPoolExecutor(16) as ex:
+            ims = list(ex.map(thumb, urls))
+        cols = 12; sheet = Image.new('RGB', (cols * 96, math.ceil(len(urls) / cols) * 96), (235, 238, 242))
+        for i, im in enumerate(ims):
+            if im: sheet.paste(im, ((i % cols) * 96, (i // cols) * 96))
+        sheet.save(f"data/sprites/{d['slug']}.jpg", quality=86)
+        out.append({'slug': d['slug'], 'title': d['title'], 'contract': d['contract'], 'n': d['n'], 'types': d['types'], 'health': d['health'],
+                    'top10': top10, 'gems': gems, 'chart': {'type': ch['type'], 'items': items}, 'clusters': d['clusters'],
+                    'n_one_of_ones': d['n_one_of_ones'], 'one_of_ones': d['one_of_ones'][:8], 'sprite': {'cols': cols, 'count': len(urls), 'cell': 96}})
+        print(f"site pack {d['slug']}: {sum(1 for i in ims if i)}/{len(urls)} images")
+    json.dump(out, open('data/site.json', 'w'), separators=(',', ':'))
+
+site_pack()

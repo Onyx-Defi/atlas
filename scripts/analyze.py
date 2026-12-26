@@ -101,7 +101,9 @@ def analyse(col, pieces):
             'pieces': [{'id': p['id'], 'img': p['img'], 'rank': p['rank'], 'score': p['score'], 't': [p['traits'][t] for t in types]} for p in pieces]}
 
 index = []
+resolved = json.load(open('data/contracts.json')) if os.path.exists('data/contracts.json') else {}
 for col in json.load(open('collections.json')):
+    col['contract'] = col.get('contract') or resolved.get(col['slug'], '')
     path = f"data/raw/{col['slug']}.json"
     if not os.path.exists(path): print('no raw data for', col['slug']); continue
     res = analyse(col, json.load(open(path)))

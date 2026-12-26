@@ -5,13 +5,14 @@ import json, os, sys, time, requests
 KEY = os.environ.get('ALCHEMY_KEY', '').strip()
 if not KEY:
     sys.exit('ALCHEMY_KEY secret is missing')
-BASE = f'https://eth-mainnet.g.alchemy.com/nft/v3/{KEY}/getNFTsForContract'
+ROOT = f'https://eth-mainnet.g.alchemy.com/nft/v3/{KEY}'
+BASE = ROOT + '/getNFTsForContract'
 os.makedirs('data/raw', exist_ok=True)
 
-def get(params, tries=6):
+def get(params, tries=6, url=None):
     for i in range(tries):
         try:
-            r = requests.get(BASE, params=params, timeout=60)
+            r = requests.get(url or BASE, params=params, timeout=60)
             if r.status_code == 200:
                 return r.json()
             print(f'  HTTP {r.status_code}, retrying')
@@ -91,8 +92,31 @@ def fetch(col):
     for p in out: p.pop('uri', None)
     return out
 
+def resolve(col):
+    """Find a collection's contract by name: only OpenSea-verified ERC-721 contracts, exact name first, then the biggest."""
+    d = get({'query': col['search']}, url=ROOT + '/searchContractMetadata')
+    best = []
+    for c in d.get('contracts', []):
+        os_ = c.get('openSeaMetadata') or {}
+        if os_.get('safelistRequestStatus') != 'verified' or c.get('tokenType') != 'ERC721':
+            continue
+        names = {(c.get('name') or '').lower(), (os_.get('collectionName') or '').lower()}
+        exact = col['search'].lower() in names
+        best.append((exact, int(c.get('totalSupply') or 0), c['address'], os_.get('collectionName') or c.get('name')))
+    if not best:
+        print(f"  could not find a verified contract for {col['search']}"); return None
+    best.sort(reverse=True); exact, supply, addr, name = best[0]
+    print(f"  {col['search']} -> {name} {addr} (supply {supply}{', exact name' if exact else ''})")
+    return addr
+
 refresh = '--refresh' in sys.argv
+resolved = json.load(open('data/contracts.json')) if os.path.exists('data/contracts.json') else {}
 for col in json.load(open('collections.json')):
+    if not col.get('contract'):
+        col['contract'] = resolved.get(col['slug']) or resolve(col)
+        if not col['contract']: continue
+    resolved[col['slug']] = col['contract']
+    json.dump(resolved, open('data/contracts.json', 'w'), indent=1)
     path = f"data/raw/{col['slug']}.json"
     if os.path.exists(path) and not refresh:
         print('already have', col['slug']); continue

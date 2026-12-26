@@ -1,4 +1,20 @@
 [
   {"slug": "mfers", "title": "mfers", "contract": "0x79FCDEF22feeD20eDDacbB2587640e45491b757f"},
-  {"slug": "cryptoadz", "title": "CrypToadz", "contract": "0x1CB1A5e65610AEFF2551A50f76a87a7d3fB649C6"}
+  {"slug": "cryptoadz", "title": "CrypToadz", "contract": "0x1CB1A5e65610AEFF2551A50f76a87a7d3fB649C6"},
+  {"slug": "moonbirds", "title": "Moonbirds", "contract": "0x23581767a106ae21c074b2276D25e5C3e136a68b"},
+  {"slug": "chainrunners", "title": "Chain Runners", "contract": "0x97597002980134bea46250aa0510c9b90d87a587"},
+  {"slug": "anonymice", "title": "Anonymice", "contract": "0xbad6186E92002E312078b5a1dAfd5ddf63d3f731"},
+  {"slug": "oddities", "title": "Moonbirds Oddities", "search": "Oddities"},
+  {"slug": "cryptodickbutts", "title": "CryptoDickbutts", "search": "CryptoDickbutts"},
+  {"slug": "timeless", "title": "Timeless Characters", "search": "Timeless Characters"},
+  {"slug": "cryptoteddies", "title": "CryptoTeddies", "search": "CryptoTeddies"},
+  {"slug": "tinydinos", "title": "Tiny Dinos", "search": "tiny dinos"},
+  {"slug": "sprotogremlins", "title": "Sproto Gremlins", "search": "Sproto Gremlins"},
+  {"slug": "wizards", "title": "Forgotten Runes Wizards", "search": "Forgotten Runes Wizards Cult"},
+  {"slug": "gnars", "title": "Gnars", "search": "Gnars"},
+  {"slug": "opepen", "title": "Opepen Edition", "search": "Opepen Edition"},
+  {"slug": "kanpaipandas", "title": "Kanpai Pandas", "search": "Kanpai Pandas"},
+  {"slug": "nakamigos", "title": "Nakamigos", "search": "Nakamigos"},
+  {"slug": "tubbycats", "title": "tubby cats", "search": "tubby cats"},
+  {"slug": "blitmap", "title": "Blitmap", "search": "Blitmap"}
 ]

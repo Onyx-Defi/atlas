@@ -16,5 +16,104 @@
   "verdict": "Healthy",
   "cover": "https://res.cloudinary.com/alchemyapi/image/upload/thumbnailv2/eth-mainnet/0b8a48f789f294c73c709e8ac856b8b5",
   "types": 11
+ },
+ {
+  "slug": "moonbirds",
+  "title": "Moonbirds",
+  "n": 9986,
+  "health": 84,
+  "verdict": "Excellent",
+  "cover": "https://nft2-cdn.alchemy.com/cdn-cgi/image/width=250,height=250,fit=scale-down/eth-mainnet/bf3cb6ed0725998a16faddf9b21eb260",
+  "types": 8
+ },
+ {
+  "slug": "oddities",
+  "title": "Moonbirds Oddities",
+  "n": 9999,
+  "health": 83,
+  "verdict": "Excellent",
+  "cover": "https://nft2-cdn.alchemy.com/cdn-cgi/image/width=250,height=250,fit=scale-down/eth-mainnet/cc0285a6ae4e17cd47c6214046026a4b",
+  "types": 11
+ },
+ {
+  "slug": "chainrunners",
+  "title": "Chain Runners",
+  "n": 10000,
+  "health": 85,
+  "verdict": "Excellent",
+  "cover": "https://nft2-cdn.alchemy.com/cdn-cgi/image/width=250,height=250,fit=scale-down/eth-mainnet/5cf400e567ca100f6bb987a540a96722",
+  "types": 13
+ },
+ {
+  "slug": "anonymice",
+  "title": "Anonymice",
+  "n": 10000,
+  "health": 89,
+  "verdict": "Excellent",
+  "cover": "https://res.cloudinary.com/alchemyapi/image/upload/thumbnailv2/eth-mainnet/275e95fa1eacb255c596719c4c65ce71_ea67cccf",
+  "types": 9
+ },
+ {
+  "slug": "cryptodickbutts",
+  "title": "CryptoDickbutts",
+  "n": 5199,
+  "health": 77,
+  "verdict": "Healthy",
+  "cover": "https://nft2-cdn.alchemy.com/cdn-cgi/image/width=250,height=250,fit=scale-down/eth-mainnet/458a624de99c7a74b435c32cc05f43dd",
+  "types": 13
+ },
+ {
+  "slug": "timeless",
+  "title": "Timeless Characters",
+  "n": 9421,
+  "health": 78,
+  "verdict": "Healthy",
+  "cover": "https://res.cloudinary.com/alchemyapi/video/fetch/f_png,so_0,c_fit,h_250,q_auto,w_250/https://nft2-cdn.alchemy.com/eth-mainnet/b5e961f0954187d8862305ace0bbc64f_7586ddcf",
+  "types": 18
+ },
+ {
+  "slug": "tubbycats",
+  "title": "tubby cats",
+  "n": 19988,
+  "health": 73,
+  "verdict": "Healthy",
+  "cover": "https://res.cloudinary.com/alchemyapi/image/upload/thumbnailv2/eth-mainnet/36c69b440f980189cf61c226afe55f60",
+  "types": 22
+ },
+ {
+  "slug": "opepen",
+  "title": "Opepen Edition",
+  "n": 15766,
+  "health": 63,
+  "verdict": "Mixed",
+  "cover": "https://res.cloudinary.com/alchemyapi/image/upload/thumbnailv2/eth-mainnet/dcb090365722f6e55aecb3935e78fa9b_11c0292b",
+  "types": 6
+ },
+ {
+  "slug": "tinydinos",
+  "title": "tiny dinos",
+  "n": 8339,
+  "health": 84,
+  "verdict": "Excellent",
+  "cover": "https://nft2-cdn.alchemy.com/cdn-cgi/image/width=250,height=250,fit=scale-down/eth-mainnet/052ae792aff907c0ec615c9cb900a09c",
+  "types": 11
+ },
+ {
+  "slug": "gnars",
+  "title": "Gnars",
+  "n": 4236,
+  "health": 75,
+  "verdict": "Healthy",
+  "cover": "https://res.cloudinary.com/alchemyapi/image/upload/thumbnailv2/eth-mainnet/532604f84e8b44c821211904c00a9101_f5a7a681",
+  "types": 5
+ },
+ {
+  "slug": "blitmap",
+  "title": "Blitmap",
+  "n": 1699,
+  "health": 83,
+  "verdict": "Excellent",
+  "cover": "https://nft2-cdn.alchemy.com/cdn-cgi/image/width=250,height=250,fit=scale-down/eth-mainnet/4fb363d936a266f225d58e5151fe9946",
+  "types": 6
  }
 ]

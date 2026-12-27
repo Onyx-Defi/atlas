@@ -11,7 +11,8 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#dfe9f2;font-family:'Inter Tight',system-ui,sans-serif}
   canvas{position:fixed;inset:0;display:block}
   .ui{position:fixed;pointer-events:none;color:#0f2238;transition:opacity .4s}
-  #brand{top:16px;left:20px;font:700 14px 'Inter Tight';letter-spacing:.06em;color:#fff;text-shadow:0 1px 8px #0006}
+  #brand{top:16px;left:20px;font:700 14px 'Inter Tight';letter-spacing:.06em;color:#fff;text-shadow:0 1px 8px #0006;display:flex;align-items:center;gap:10px}
+  #brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 4px 14px #0005}
   #brand small{display:block;font:500 10px 'JetBrains Mono';letter-spacing:.18em;opacity:.75;margin-top:2px}
   #hint{left:50%;bottom:30px;transform:translateX(-50%);font:500 12px 'JetBrains Mono';letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px #000a;text-align:center}
   #hint i{display:block;margin:12px auto 0;width:9px;height:9px;border-radius:50%;background:#7cc4ff;animation:pulse 1.4s ease-in-out infinite}
@@ -69,7 +70,7 @@
 </style>
 </head>
 <body>
-<div id="brand" class="ui">THE ATLAS<small>ONYX · OFFICE DEMO</small></div>
+<div id="brand" class="ui"><img src="onyx.jpg" alt="Onyx"><span>THE ATLAS<small>BY ONYX</small></span></div>
 <div id="hint" class="ui">Click the door to enter<i></i></div>
 <div id="tip" class="ui">Message Onyx on Telegram ↗</div>
 <button id="back" class="ui">⟵ Sit back</button>
@@ -359,7 +360,7 @@ add(new THREE.PlaneGeometry(4.6, 3.8).rotateX(-Math.PI/2), M('#22364f', {roughne
 add(new THREE.PlaneGeometry(4.4, 3.6).rotateX(-Math.PI/2), M('#2c4562', {roughness: 1}), CX, .006, -7.4);
 function plant(x, z, s=1){ add(new THREE.CylinderGeometry(.22*s, .17*s, .5*s, 20), M('#e9ecef', {roughness: .5}), x, .25*s, z);
   for (let i = 0; i < 9; i++) { const l = add(new THREE.SphereGeometry(.2*s, 8, 6), M(['#3e7a3a', '#4f8d45', '#2f6a33'][i%3], {roughness: .8}), x + Math.cos(i*2.1)*.18*s, (.75 + (i%3)*.25)*s, z + Math.sin(i*2.1)*.18*s); l.scale.set(1, 1.6, 1); } }
-plant(-5.4, -11.3, 1.2); plant(5.4, -.7, 1.1); plant(-5.3, -.7, 1);
+plant(-5.4, -11.3, 1.2); plant(5.4, -.7, 1.1); plant(-5.4, -3.0, 1);
 add(B(2.2, .4, .85), M('#d8dde3', {roughness: .9}), 4.6, .2, -4.2).rotation.y = -Math.PI/2;
 add(B(.25, .75, 2.2), M('#d8dde3', {roughness: .9}), 5.6, .38, -4.2);
 add(new THREE.CylinderGeometry(.35, .35, .05, 24), walnut, 3.6, .45, -4.2); add(new THREE.CylinderGeometry(.03, .03, .42, 8), steel, 3.6, .22, -4.2);
@@ -420,7 +421,7 @@ Promise.all(NAMES.map(n => loader.loadAsync('models/' + n + '.glb').then(g => [n
   put('console', CX, 0, -.42, Math.PI);
   const pf = put('portrait_frame', PX, 1.95 - .71, PZ - .025, Math.PI); byName(pf, 'Portrait', o => o.material = new THREE.MeshStandardMaterial({map: glbTex(pic), roughness: .6}));
   const door = put('office_door', DW / 2, 0, 0, 0, hinge); byName(door, 'DoorGlass', o => o.visible = false);   // the sign stays on its own panel
-  put('plant', -5.3, 0, -11.2, 0, scene, 1.15); put('plant', 5.35, 0, -.8, 1, scene, 1.05); put('plant', -5.25, 0, -.8, 2);
+  put('plant', -5.3, 0, -11.2, 0, scene, 1.15); put('plant', 5.35, 0, -.8, 1, scene, 1.05); put('plant', -5.4, 0, -3.0, 2);                       // clear of the door when it swings open
   put('sofa', 5.1, 0, -4.2, -Math.PI / 2); put('coffee_table', 3.7, 0, -4.2);
   panelSpots.forEach(([x, z]) => put('ceiling_light', x, RH, z));
   for (const z of [1.5, 4]) put('ceiling_light', DX, 3, z, 0, scene, .5);

@@ -24,7 +24,7 @@
   #world{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#15110f;will-change:transform}
   #world.go{transition:transform 1.7s cubic-bezier(.45,.05,.2,1)}
   #world>img,#world>video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill;display:block}
-  #seat,#walk{opacity:0}#walk.on{opacity:1}#seat.on{opacity:1;transition:opacity .45s}
+  #seat,#walk,#start,#room{opacity:0}#world.door #start,#world.door #room{opacity:1;transition:opacity .25s}#start{transform-origin:46.44% 49.8%;will-change:transform}.tall #start{transform-origin:39.5% 49.8%}#walk.on{opacity:1;transition:opacity .18s linear}#seat.on{opacity:1;transition:opacity .45s}
   .tall #world>img,.tall #world>video{left:var(--ml);width:var(--mw)}
   #glow{position:absolute;left:30%;top:20%;width:40%;height:46%;mix-blend-mode:color;opacity:0;transition:opacity .8s,background .8s;pointer-events:none;-webkit-mask:radial-gradient(ellipse 50% 50%,#000 45%,#0000 100%);mask:radial-gradient(ellipse 50% 50%,#000 45%,#0000 100%);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,23.4% 28%,76.6% 28%,76.6% 74.4%,23.4% 74.4%,23.4% 28%,78.2% 28%,100% 28%,100% 68%,78.2% 68%,78.2% 28%,23.4% 28%,0 0)}
   #piece{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .5s;pointer-events:none;filter:brightness(.88) sepia(.16)}
@@ -98,7 +98,7 @@
 </style>
 </head>
 <body>
-<div id="world"><img id="start" alt="The door to Onyx's office"><video id="walk" muted playsinline preload="none"></video><img id="seat" alt="The Atlas office: a desk facing a large TV">
+<div id="world"><img id="room" alt=""><img id="start" alt="The door to Onyx's office"><video id="walk" muted playsinline preload="none"></video><img id="seat" alt="The Atlas office: a desk facing a large TV">
   <div id="glow"></div><canvas id="piece" width="512" height="632"></canvas><button id="hTv" class="hit3d" aria-label="Open The Atlas on the TV"></button><button id="hPlate" class="hit3d" aria-label="Message Onyx on Telegram"></button></div>
 <div id="brand" class="ui"><img src="logo.webp" alt="Onyx"><span>THE ATLAS<small>BY ONYX</small></span></div>
 <div id="hint" class="ui" style="opacity:0"></div>
@@ -109,7 +109,7 @@
 /* The office is a film: the walk from the door to the chair, then one still picture from the chair.
    The TV website is laid over the screen in that picture. No 3D engine runs in the browser. */
 (() => {
-  const $ = s => document.getElementById(s), world = $('world'), walk = $('walk'), seat = $('seat'), start = $('start'), tv = $('tv'), back = $('back'), hint = $('hint'), tip = $('tip');
+  const $ = s => document.getElementById(s), world = $('world'), walk = $('walk'), seat = $('seat'), start = $('start'), room = $('room'), tv = $('tv'), back = $('back'), hint = $('hint'), tip = $('tip');
   const U = n => window.__A && window.__A[n] || n, TG = 'https://t.me/onyx_defi';
   // where things are in the final picture, as fractions of its width and height
   const TV = {x: .39514, y: .33076, w: .20972, h: .20969}, PLATE = {x: .508, y: .762, w: .217, h: .125};
@@ -140,26 +140,41 @@
   function sit(){ if (state !== 'load' && state !== 'walk') return; clear(); state = 'hold'; hint.style.opacity = 0; warm = true; tv.classList.add('warm', 'on'); if (wanted) window.__deskPiece(wanted); got(seat).then(() => { seat.classList.add('on'); world.classList.add('sat'); }); later(zoomIn, 1400); }
 
   const got = e => new Promise(r => { if (e.complete && e.naturalWidth) return r(); e.addEventListener('load', r, {once: true}); e.addEventListener('error', r, {once: true}); });
-  // The film starts walking as soon as its first second has arrived, and paces itself to the connection so it never stops halfway.
-  const SHARE = [0.0, 0.069, 0.147, 0.302, 0.469, 0.632, 0.798, 0.928, 1];                                                                      // share of the file used up by each second of film
+  // While the film downloads, the camera drifts down the corridor (two still layers: the wall with the door, and the room behind it).
+  // The film only starts once ALL of it has arrived, so it can never stop halfway. It joins at exactly the size the drift ends on.
+  const END = 1.283;
   async function begin(){
-    const m = mq.matches ? '-m' : '', av1 = walk.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably'; start.src = U('start' + m + '.webp');
-    const files = av1 ? ['walk' + m + '-hd.mp4', 'walk' + m + '.mp4'] : ['walk' + m + '.mp4'], rest = () => { if (!seat.getAttribute('src')) seat.src = U('seat' + m + '.webp'); };
-    walk.muted = walk.defaultMuted = true; walk.onended = () => { rest(); sit(); };
+    const m = mq.matches ? '-m' : '', av1 = walk.canPlayType('video/mp4; codecs="av01.0.08M.08"') === 'probably', wait = ms => new Promise(r => setTimeout(r, ms));
+    room.src = U('room' + m + '.webp'); start.src = U('start' + m + '.webp');
+    let s = 1, v = 0, last = 0, goal = null, drift = 0, moving = true;
+    const step = now => { const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+      if (goal) { v = Math.min(.52, v + goal.a * dt); s += v * dt; if (s >= END && goal.done) { goal.done(); goal.done = null; } }
+      else { drift += dt; v = .04 * Math.exp(-drift / 5) * Math.min(1, drift / .6); s += v * dt; }
+      start.style.transform = 'scale(' + Math.min(s, 1.6).toFixed(5) + ')'; if (moving) requestAnimationFrame(step); };
+    const arrive = () => new Promise(r => { const left = Math.max(.02, END - s); goal = {a: Math.max(.05, (.52 * .52 - v * v) / (2 * left)), done: r}; });
+    Promise.all([got(room), got(start)]).then(() => { world.classList.add('door'); requestAnimationFrame(step); });
+    walk.muted = walk.defaultMuted = true;
+    const rest = () => { if (!seat.getAttribute('src')) seat.src = U('seat' + m + '.webp'); };
+    // download everything; a dropped or stuck connection picks up where it left off
+    const grab = async url => { let parts = [], have = 0, total = 0;
+      for (let tries = 0; tries < 6; tries++) { const ac = new AbortController(); let dog; const pat = () => { clearTimeout(dog); dog = setTimeout(() => ac.abort(), 7000); }; pat();
+        try { const r = await fetch(url, {signal: ac.signal, headers: have ? {Range: 'bytes=' + have + '-'} : {}}); if (!r.ok) { if (r.status === 404) return null; throw 0; }
+          if (have && r.status !== 206) { parts = []; have = 0; } if (!total) total = +r.headers.get('content-length') || 0;
+          const rd = r.body.getReader(); for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); have += value.length; pat(); }
+          clearTimeout(dog); if (!total || have >= total) return URL.createObjectURL(new Blob(parts, {type: 'video/mp4'})); }
+        catch (e) { clearTimeout(dog); await wait(400); } }
+      return null; };
     const blobbed = u => { try { const t = atob(u.slice(u.indexOf(',') + 1)), n = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) n[i] = t.charCodeAt(i); return URL.createObjectURL(new Blob([n], {type: 'video/mp4'})); } catch (e) { return u; } };
-    const share = t => { const i = Math.min(SHARE.length - 2, Math.floor(t)), a = SHARE[i], b = SHARE[i + 1]; return a + (b - a) * Math.min(1, t - i); };
-    let rate = 1, t0 = 0;
-    const pace = () => { if (state !== 'load' && state !== 'walk') return; const d = walk.duration || 8, t = walk.currentTime, n = walk.buffered.length, b = n ? walk.buffered.end(n - 1) : 0; let want = 1;
-      if (b < d - .1) { const have = share(b), v = Math.max(have / Math.max(.3, performance.now() / 1000 - t0), .02); want = Math.min(1, Math.max(.3, (d - t) / ((1 - have) / v * 1.3 + .9))); if (b - t < .8) want = Math.min(want, .3 + Math.max(0, b - t - .25)); } else if (n) rest();
-      rate += (want - rate) * (want < rate ? .4 : .12); try { walk.playbackRate = Math.max(.3, Math.min(1, rate)); } catch (e) {} setTimeout(pace, 100); };
-    const run = url => new Promise(res => { let done = false; const end = v => { if (!done) { done = true; res(v); } }; walk.onerror = () => end('no'); walk.onplaying = () => { if (state === 'load') state = 'walk'; hint.style.opacity = 0; walk.classList.add('on'); end('ok'); };
-      t0 = performance.now() / 1000; walk.preload = 'auto'; walk.src = url; walk.load(); const q = walk.play(); if (q) q.catch(e => { if (e && e.name === 'NotAllowedError') end('tap'); else if (e && e.name === 'NotSupportedError') end('no'); }); setTimeout(() => end('slow'), 45000); });
-    pace();
-    for (const f of files) { const u = U(f), list = u.startsWith('data:') ? [blobbed(u), u] : [u]; let v = '';
-      for (const url of list) { v = await run(url);
-        if (v === 'tap') { hint.textContent = 'Tap to walk in'; hint.style.opacity = 1; await new Promise(r => addEventListener('pointerdown', r, {once: true})); v = await run(url); }
-        if (v === 'ok') { return; } if (v === 'slow') break; }
-      if (v === 'slow') break; }
+    const ready = url => new Promise(r => { const end = ok => { clearTimeout(k); walk.oncanplaythrough = walk.onerror = null; r(ok); }, k = setTimeout(() => end(walk.readyState > 2), 8000); walk.oncanplaythrough = () => end(true); walk.onerror = () => end(false); walk.preload = 'auto'; walk.src = url; walk.load(); });
+    for (const f of av1 ? ['walk' + m + '-hd.mp4', 'walk' + m + '.mp4'] : ['walk' + m + '.mp4']) { const u = U(f), list = u.startsWith('data:') ? [blobbed(u), u] : [await grab(u)];
+      for (const url of list) { if (!url || !(await ready(url))) continue; rest(); await arrive();
+        let ok = await walk.play().then(() => 1, e => e && e.name === 'NotAllowedError' ? 2 : 0);
+        if (ok === 2) { moving = false; hint.textContent = 'Tap to walk in'; hint.style.opacity = 1; await new Promise(r => addEventListener('pointerdown', r, {once: true})); hint.style.opacity = 0; ok = await walk.play().then(() => 1, () => 0); }
+        if (!ok) continue;
+        state = 'walk'; walk.classList.add('on'); setTimeout(() => moving = false, 400); walk.onended = sit;
+        // if the browser pauses the film (another tab, a call), carry on; if it is truly stuck, go to the chair
+        let at = -1, stuck = 0; const watch = setInterval(() => { if (state !== 'walk') return clearInterval(watch); if (document.hidden) { stuck = 0; return; } if (walk.currentTime !== at) { at = walk.currentTime; stuck = 0; return; } stuck++; if (stuck > 8) sit(); else walk.play().catch(() => {}); }, 500);
+        return; } }
     rest(); await got(seat); sit();
   }
 
@@ -180,7 +195,7 @@
   plate.addEventListener('pointermove', e => { tip.style.opacity = 1; tip.style.left = Math.min(e.clientX, innerWidth - 230) + 'px'; tip.style.top = e.clientY + 'px'; }); plate.addEventListener('pointerleave', () => tip.style.opacity = 0);
   addEventListener('keydown', e => { if (e.key === 'Escape' && state === 'tv') sitBack(); });
   addEventListener('resize', () => { glide(false); size(); });
-  mq.addEventListener && mq.addEventListener('change', () => { const m = mq.matches ? '-m' : ''; start.src = U('start' + m + '.webp'); if (seat.src) seat.src = U('seat' + m + '.webp'); if (state === 'walk') sit(); });
+  mq.addEventListener && mq.addEventListener('change', () => { const m = mq.matches ? '-m' : ''; start.src = U('start' + m + '.webp'); room.src = U('room' + m + '.webp'); if (seat.src) seat.src = U('seat' + m + '.webp'); if (state === 'walk') sit(); });
   window.__office = {zoomIn, sitBack, get state(){ return state; }};
   $('twig').src = U('twig.webp'); size(); begin();
 })();

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas</title>
 <meta name="description" content="Free (CC0) NFT collections read like data: rarity, hidden gems and a health score for each, in a 3D office. By Onyx.">
-<link rel="icon" href="onyx.jpg">
+<link rel="icon" href="logo.webp">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onyx-atlas.vercel.app/">
 <meta property="og:title" content="Atlas — by Onyx">
@@ -14,24 +14,42 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://onyx-atlas.vercel.app/share.jpg">
-<script src="atlas-site.js"></script>
+<link rel="preload" as="image" href="start.webp" type="image/webp" media="(min-aspect-ratio:10/11)" fetchpriority="high">
+<link rel="preload" as="image" href="start-m.webp" type="image/webp" media="(max-aspect-ratio:10/11)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#dfe9f2;font-family:'Inter Tight',system-ui,sans-serif}
-  canvas{position:fixed;inset:0;display:block}
+  html,body{margin:0;height:100%;overflow:hidden;background:#15110f;font-family:'Inter Tight',system-ui,sans-serif}
+  /* the office: a picture frame that always keeps 16:9 and covers the window */
+  #world{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#15110f;will-change:transform}
+  #world.go{transition:transform 1.7s cubic-bezier(.45,.05,.2,1)}
+  #world>img,#world>video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill;display:block}
+  #seat,#walk{opacity:0}#walk.on{opacity:1}#seat.on{opacity:1;transition:opacity .45s}
+  .tall #world>img,.tall #world>video{left:var(--ml);width:var(--mw)}
+  #glow{position:absolute;left:30%;top:20%;width:40%;height:46%;mix-blend-mode:color;opacity:0;transition:opacity .8s,background .8s;pointer-events:none;-webkit-mask:radial-gradient(ellipse 50% 50%,#000 45%,#0000 100%);mask:radial-gradient(ellipse 50% 50%,#000 45%,#0000 100%);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,23.4% 28%,76.6% 28%,76.6% 74.4%,23.4% 74.4%,23.4% 28%,78.2% 28%,100% 28%,100% 68%,78.2% 68%,78.2% 28%,23.4% 28%,0 0)}
+  #piece{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .5s;pointer-events:none;filter:brightness(.88) sepia(.16)}
+  #world.sat #piece.ok{opacity:1}
+  .hit3d{position:absolute;border:0;background:none;padding:0;cursor:pointer;display:none;border-radius:4px}
+  #world.sat .hit3d{display:block}#world.zoom .hit3d{display:none}
+  .hit3d:focus-visible{outline:2px solid #7cc4ff;outline-offset:3px}
+  #hPlate::after{content:"";position:absolute;inset:4% 1% 8%;border-radius:4px;background:#ffd98a;mix-blend-mode:soft-light;opacity:0;transition:opacity .2s}#hPlate:hover::after{opacity:.75}
+  #tv:not(.warm) #tvin{display:none}
+  #load{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:min(220px,50vw);height:2px;background:#ffffff2e;border-radius:2px;overflow:hidden;transition:opacity .4s}#load i{display:block;height:100%;width:0;background:#ffb46a;transition:width .25s}
+  #skip{right:18px;bottom:20px;pointer-events:none;opacity:0;cursor:pointer;background:#0b1626a6;color:#fff;border:0;border-radius:999px;padding:9px 15px;font:600 12px 'Inter Tight',sans-serif}#skip.on{opacity:.85;pointer-events:auto}
+  @media(max-aspect-ratio:10/11){
+    .grid{grid-template-columns:repeat(2,1fr)!important}.how,.two,.hits,.report{grid-template-columns:1fr!important}.ten{grid-template-columns:repeat(3,1fr)!important}.sec{padding:1.8em 1.2em!important}h1{font-size:2.8em!important}.bar{gap:1em!important;padding:.9em 1.2em!important}.bar a{white-space:nowrap}.bar a[data-go=about]{display:none}.stats{flex-wrap:wrap;gap:.7em!important}.stat{min-width:5.4em!important;padding:.7em .9em!important}.foot{flex-direction:column;align-items:flex-start!important;gap:1em}.bars div{grid-template-columns:2.2em 7em 1fr 3em!important}.ring{margin:auto}}
   .ui{position:fixed;pointer-events:none;color:#0f2238;transition:opacity .4s}
   #brand{top:16px;left:20px;font:700 14px 'Inter Tight';letter-spacing:.06em;color:#fff;text-shadow:0 1px 8px #0006;display:flex;align-items:center;gap:10px}
   #brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 4px 14px #0005}
   #brand small{display:block;font:500 10px 'JetBrains Mono';letter-spacing:.18em;opacity:.75;margin-top:2px}
-  #hint{left:50%;bottom:30px;transform:translateX(-50%);font:500 12px 'JetBrains Mono';letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px #000a;text-align:center}
+  #hint{left:50%;bottom:30px;transform:translateX(-50%);font:500 12px 'JetBrains Mono';letter-spacing:.22em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px #000a;text-align:center;white-space:nowrap}
   #hint i{display:block;margin:12px auto 0;width:9px;height:9px;border-radius:50%;background:#7cc4ff;animation:pulse 1.4s ease-in-out infinite}
   @keyframes pulse{50%{transform:scale(1.9);opacity:.3}}
   #tip{padding:7px 11px;background:#0f2238;color:#fff;border-radius:6px;font:500 12px 'Inter Tight';opacity:0;transform:translate(14px,14px);white-space:nowrap}
   #back{top:16px;right:18px;pointer-events:auto;cursor:pointer;background:#0f2238e6;color:#fff;border:0;border-radius:999px;padding:9px 15px;font:600 12px 'Inter Tight';letter-spacing:.03em;opacity:0;visibility:hidden}
   #back.on{opacity:1;visibility:visible}
   /* ---------- the TV screen (sits exactly over the 3D screen once zoomed in) ---------- */
-  #tv{position:fixed;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .35s;background:#0b1626;color:#e8f1fb;border-radius:2px}
+  #tv{position:fixed;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .35s;box-shadow:0 0 0 2px #06080c;background:#0b1626;color:#e8f1fb;border-radius:2px}
   #tv.on{opacity:1;visibility:visible}
   #tvin{position:absolute;inset:0;overflow-y:auto;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#2c4a6e #0b1626}
   .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:1.6em;padding:.9em 2em;background:#0b1626ee;backdrop-filter:blur(6px);border-bottom:1px solid #1d3350;font-size:.85em}
@@ -80,15 +98,93 @@
 </style>
 </head>
 <body>
-<div id="brand" class="ui"><img src="onyx.jpg" alt="Onyx"><span>THE ATLAS<small>BY ONYX</small></span></div>
-<div id="hint" class="ui">Click the door to enter<i></i></div>
+<div id="world"><img id="start" alt="The door to Onyx's office"><video id="walk" muted playsinline preload="none"></video><img id="seat" alt="The Atlas office: a desk facing a large TV">
+  <div id="glow"></div><canvas id="piece" width="512" height="632"></canvas><button id="hTv" class="hit3d" aria-label="Open The Atlas on the TV"></button><button id="hPlate" class="hit3d" aria-label="Message Onyx on Telegram"></button></div>
+<div id="brand" class="ui"><img src="logo.webp" alt="Onyx"><span>THE ATLAS<small>BY ONYX</small></span></div>
+<div id="hint" class="ui" style="opacity:0"></div><div id="load"><i></i></div><button id="skip" class="ui">Skip →</button>
 <div id="tip" class="ui">Message Onyx on Telegram ↗</div>
 <button id="back" class="ui">⟵ Sit back</button>
 <div id="tv"><div id="tvin"></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+/* The office is a film: the walk from the door to the chair, then one still picture from the chair.
+   The TV website is laid over the screen in that picture. No 3D engine runs in the browser. */
+(() => {
+  const $ = s => document.getElementById(s), world = $('world'), walk = $('walk'), seat = $('seat'), start = $('start'), tv = $('tv'), back = $('back'), hint = $('hint'), tip = $('tip'), load = $('load');
+  const U = n => window.__A && window.__A[n] || n, TG = 'https://t.me/onyx_defi';
+  // where things are in the final picture, as fractions of its width and height
+  const TV = {x: .39514, y: .33076, w: .20972, h: .20969}, PLATE = {x: .508, y: .762, w: .217, h: .125};
+  const PIECE = [[.02938,.65214],[.15433,.63912],[.15272,.85971],[.02325,.89457]], CROP = .34;       // phones get the middle 34% of the frame
+  const mq = matchMedia('(max-aspect-ratio:10/11)');
+  let warm = false, wanted = null, W = 0, H = 0, ox = 0, oy = 0, state = 'load', timers = [];
+  const later = (f, ms) => timers.push(setTimeout(f, ms)), clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const pct = (el, r) => Object.assign(el.style, {left: r.x*100 + '%', top: r.y*100 + '%', width: r.w*100 + '%', height: r.h*100 + '%'});
+  pct($('hTv'), TV); pct($('hPlate'), PLATE);
+
+  function size(){
+    const vw = innerWidth, vh = innerHeight; H = Math.max(vh, vw * 9 / 16); W = H * 16 / 9; ox = (vw - W) / 2; oy = (vh - H) * .5;
+    document.documentElement.classList.toggle('tall', mq.matches); Object.assign(world.style, {width: W + 'px', height: H + 'px'}); world.style.setProperty('--ml', (1 - CROP) * 50 + '%'); world.style.setProperty('--mw', CROP * 100 + '%');
+    camera(); placePiece();
+  }
+  function tvRect(){ const vw = innerWidth, vh = innerHeight;                                         // the TV as it ends up on your screen
+    if (mq.matches) return {x: vw * .03, y: Math.max(66, vh * .09), w: vw * .94, h: vh - Math.max(66, vh * .09) - vh * .05, f: Math.max(12.5, vw / 30)};
+    const w = Math.min(vw * .80, vh * .82 * 16 / 9), h = w * 9 / 16; return {x: (vw - w) / 2, y: (vh - h) / 2 + 6, w, h, f: w / 62}; }
+  function camera(){
+    if (state === 'tv' || state === 'zoom') { const r = tvRect(), k = mq.matches ? r.w / (TV.w * W) : r.w / (TV.w * W), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      world.style.transform = `translate(${cx - (TV.x + TV.w / 2) * W * k}px,${cy - (TV.y + TV.h / 2) * H * k}px) scale(${k})`;
+      Object.assign(tv.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', fontSize: r.f + 'px'}); }
+    else world.style.transform = `translate(${ox}px,${oy}px)`;
+  }
+  function zoomIn(){ if (state === 'zoom' || state === 'tv') return; clear(); hint.style.opacity = tip.style.opacity = 0; world.classList.add('go', 'zoom'); state = 'zoom'; camera(); later(() => { state = 'tv'; tv.classList.add('on'); back.classList.add('on'); }, 1500); }
+  function sitBack(){ clear(); tv.classList.remove('on'); back.classList.remove('on'); state = 'desk'; world.classList.add('go'); world.classList.remove('zoom'); camera(); later(() => { hint.textContent = matchMedia('(hover:none)').matches ? 'Tap the TV or the nameplate' : 'Click the TV · or the nameplate to message Onyx'; hint.style.opacity = 1; }, 1500); }
+  function sit(fast){ if (state !== 'load' && state !== 'walk') return; clear(); state = 'hold'; load.style.opacity = 0; hint.style.opacity = 0; $('skip').classList.remove('on'); seat.classList.add('on'); world.classList.add('sat'); warm = true; tv.classList.add('warm'); if (wanted) window.__deskPiece(wanted); later(() => { walk.pause(); }, 600); later(zoomIn, fast ? 500 : 1500); }
+
+  const got = e => new Promise(r => { if (e.complete && e.naturalWidth) return r(); e.addEventListener('load', r, {once: true}); e.addEventListener('error', r, {once: true}); });
+  async function begin(){
+    const m = mq.matches ? '-m' : ''; start.src = U('start' + m + '.webp'); await got(start);
+    seat.src = U('seat' + m + '.webp'); const seated = got(seat);
+    const skip = $('skip'); skip.addEventListener('click', e => { e.stopPropagation(); seated.then(() => sit(true)); });
+    later(() => { if (state === 'load') skip.classList.add('on'); }, 4000);
+    later(() => { if (state === 'load' && !asked) seated.then(() => sit()); }, 45000);                // very slow line: go straight to the chair
+    let asked = false; const name = 'walk' + m + '.mp4', src = U(name);
+    // play one address; resolves to 'ok', 'tap' (the browser wants a tap first) or 'no'
+    const run = url => new Promise(res => { let done = false; const end = v => { if (!done) { done = true; res(v); } }; walk.onerror = () => end('no'); walk.onplaying = () => { if (state === 'load') { state = 'walk'; hint.style.opacity = 0; load.style.opacity = 0; } skip.classList.add('on'); walk.classList.add('on'); end('ok'); };
+      walk.muted = walk.defaultMuted = true; walk.src = url; walk.load(); const q = walk.play(); if (q) q.catch(e => end(e && e.name === 'NotAllowedError' ? 'tap' : 'no')); setTimeout(() => end('no'), 12000); });
+    walk.onended = () => sit(); await seated;
+    let blob = null;
+    try { if (src.startsWith('data:')) { const s = atob(src.slice(src.indexOf(',') + 1)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); blob = new Blob([u], {type: 'video/mp4'}); }
+      else { // download the whole walk first so it never stops halfway
+        const r = await fetch(src); if (!r.ok) throw 0; const n = +r.headers.get('content-length') || 0, parts = []; let have = 0; const rd = r.body.getReader();
+        for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); have += value.length; if (n) load.firstElementChild.style.width = Math.min(100, have / n * 100) + '%'; } blob = new Blob(parts, {type: 'video/mp4'}); } } catch (e) {}
+    const list = []; if (blob) list.push(URL.createObjectURL(blob)); list.push(src);                   // second try: let the browser load it itself
+    for (const url of list) { if (state !== 'load') return; let v = await run(url);
+      if (v === 'tap') { asked = true; load.style.opacity = 0; hint.textContent = 'Tap to walk in'; hint.style.opacity = 1; await new Promise(r => world.addEventListener('click', r, {once: true})); if (state !== 'load') return; v = await run(url); }
+      if (v === 'ok') return; }
+    if (state === 'load') sit();
+  }
+
+  // the small framed picture on the desk follows whichever collection is open
+  function placePiece(){ const [a, b, c, d] = PIECE.map(p => [p[0] * W, p[1] * H]), w = 512, h = 632, sx = a[0]-b[0]+c[0]-d[0], sy = a[1]-b[1]+c[1]-d[1], x1 = b[0]-c[0], x2 = d[0]-c[0], y1 = b[1]-c[1], y2 = d[1]-c[1], D = x1*y2 - x2*y1, g = (sx*y2 - x2*sy)/D, i = (x1*sy - sx*y1)/D;
+    $('piece').style.transform = 'matrix3d(' + [(b[0]-a[0]+g*b[0])/w, (b[1]-a[1]+g*b[1])/w, 0, g/w, (d[0]-a[0]+i*d[0])/h, (d[1]-a[1]+i*d[1])/h, 0, i/h, 0, 0, 1, 0, a[0], a[1], 0, 1].map(v => +v.toFixed(9)).join(',') + ')'; }
+  const sheets = {};
+  window.__deskPiece = col => { if (!col) return; wanted = col; if (!warm) return;      // collection pictures wait until the walk is over
+    const src = (window.ATLAS ? 'sprites/' : 'data/sprites/') + col.slug + '.jpg'; window.__want = col.slug;
+    const draw = img => { if (window.__want !== col.slug) return; const cv = $('piece'), g = cv.getContext('2d'), k = col.sprite.cols, z = col.sprite.cell, c = col.top10[0].c; g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 512, 632); g.imageSmoothingEnabled = false; g.drawImage(img, (c % k) * z, Math.floor(c / k) * z, z, z, 24, 24, 464, 464);
+      g.textAlign = 'center'; g.fillStyle = '#1c2230'; g.font = '600 44px "Inter Tight",sans-serif'; g.fillText(col.title, 256, 548, 470); g.fillStyle = '#6b7487'; g.font = '500 28px "JetBrains Mono",monospace'; g.fillText('RAREST · #' + col.top10[0].id, 256, 598, 470); cv.classList.add('ok'); };
+    if (sheets[src] && sheets[src].complete) return draw(sheets[src]); const im = sheets[src] = new Image(); im.onload = () => draw(im); im.src = U(src); };
+  // the light behind the TV takes the open collection's colour
+  window.__glow = c => { const el = $('glow'); if (!c) { el.style.opacity = 0; return; } const [r, g, b] = c, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; el.style.background = `hsl(${(h * 60 + 360) % 360} 85% 55%)`; el.style.opacity = 1; };
+
+  $('hTv').addEventListener('click', e => { e.stopPropagation(); zoomIn(); }); back.addEventListener('click', sitBack);
+  const plate = $('hPlate'); plate.addEventListener('click', e => { e.stopPropagation(); open(TG, '_blank', 'noopener'); });
+  plate.addEventListener('pointermove', e => { tip.style.opacity = 1; tip.style.left = Math.min(e.clientX, innerWidth - 230) + 'px'; tip.style.top = e.clientY + 'px'; }); plate.addEventListener('pointerleave', () => tip.style.opacity = 0);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && state === 'tv') sitBack(); });
+  addEventListener('resize', () => { world.classList.remove('go'); size(); });
+  mq.addEventListener && mq.addEventListener('change', () => { const m = mq.matches ? '-m' : ''; start.src = U('start' + m + '.webp'); if (seat.src) seat.src = U('seat' + m + '.webp'); if (state === 'walk') sit(true); });
+  window.__office = {zoomIn, sitBack, get state(){ return state; }};
+  size(); begin();
+})();
+</script>
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const TG = 'https://t.me/onyx_defi';
 const LOCAL = !!window.ATLAS;                       // preview copy carries its own data; the live site reads data/ from the repo
 const A = window.ATLAS || {cols: await fetch('data/site.json').then(r => r.json()).catch(() => [])};
@@ -174,353 +270,6 @@ tvin.addEventListener('click', e => {
   const go = e.target.closest('[data-go]'); if (go) { if (!document.getElementById('s-' + go.dataset.go)) home(); document.getElementById('s-' + go.dataset.go).scrollIntoView(); }
 });
 home();
-
-/* ================= the 3D office ================= */
-const renderer = new THREE.WebGLRenderer({antialias: true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-document.body.prepend(renderer.domElement);
-const scene = new THREE.Scene();
-scene.fog = new THREE.Fog('#e9a27a', 70, 420);
-const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .05, 900);
-const M = (c, o={}) => new THREE.MeshStandardMaterial({color: c, roughness: .7, ...o});
-const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-let collect = null; const PH = {};
-const add = (geo, mat, x, y, z, parent=scene) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); if (collect) collect.push(m); return m; };
-const group = k => (collect = PH[k] = []);
-function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
-
-// --- sky and the city outside
-const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: {top: {value: new THREE.Color('#232c58')}, mid: {value: new THREE.Color('#e8845f')}, bot: {value: new THREE.Color('#ffc56c')}},     // sunset
-  vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: 'uniform vec3 top,mid,bot; varying vec3 p; void main(){ float h = p.y; vec3 c = h > .08 ? mix(mid, top, smoothstep(.08,.6,h)) : mix(bot, mid, smoothstep(-.05,.08,h)); gl_FragColor = vec4(c,1.); }'}));
-scene.add(sky);
-add(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI/2), M('#4b4f5c', {roughness: 1}), 0, -110, 0);
-const towerTex = [0, 1, 2, 3].map(v => canvasTex(128, 256, (g, w, h) => {
-  const base = ['#525d78', '#676f86', '#47526d', '#787e93'][v]; g.fillStyle = base; g.fillRect(0, 0, w, h);
-  for (let y = 4; y < h; y += 16) for (let x = 4; x < w; x += 12) { const r = Math.random();
-    g.fillStyle = r < .3 ? '#ffcf7a' : r < .55 ? '#e9a98a' : '#2b3347'; g.globalAlpha = .55 + Math.random()*.4; g.fillRect(x, y, 8, 11); }
-  g.globalAlpha = 1; g.fillStyle = '#00000022'; for (let x = 0; x < w; x += 24) g.fillRect(x, 0, 2, h); }));
-towerTex.forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
-const towerMats = towerTex.map(t => { t.repeat.set(2, 6); return M('#ffffff', {map: t, roughness: .35, metalness: .2}); });
-const roofMat = M('#59636e'); const towerSpec = [];
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-group('city');
-for (let i = 0; i < 340; i++) {
-  const x = -260 + rnd()*620, z = -420 + rnd()*520;                       // towers behind and to the right of the glass
-  const dist = Math.hypot(x - 6, z + 12); if ((x < 16 && z > -24) || dist < 80) continue;
-  const w = 12 + rnd()*26, d = 12 + rnd()*26, h = rnd() < .22 ? 130 + rnd()*110 : 30 + rnd()*85;
-  const t = add(B(w, h, d), [towerMats[i%4], towerMats[i%4], roofMat, roofMat, towerMats[i%4], towerMats[i%4]], x, -110 + h/2, z);
-  towerSpec.push({x, z, w, d, h, i});
-  if (rnd() < .25) add(B(w*.6, 8, d*.6), roofMat, x, -110 + h + 4, z);
-}
-collect = null;
-
-// --- the room
-const RW = 12, RD = 12, RH = 3.6, X0 = -6, CX = .4;
-const floorTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#cfd5dc'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b8c0c9'; g.lineWidth = 2;
-  for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*128, 0); g.lineTo(i*128, h); g.stroke(); g.beginPath(); g.moveTo(0, i*128); g.lineTo(w, i*128); g.stroke(); } });
-floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(3, 3);
-add(new THREE.PlaneGeometry(RW, RD).rotateX(-Math.PI/2), M('#c9d0d8', {map: floorTex, roughness: .3, metalness: .05}), 0, 0, -RD/2);
-add(new THREE.PlaneGeometry(RW, RD).rotateX(Math.PI/2), M('#f4f6f8', {roughness: .9}), 0, RH, -RD/2);
-const panelMat = new THREE.MeshBasicMaterial({color: '#f4fbff'});
-group('panels'); const panelSpots = [];
-for (let x = -4; x <= 4; x += 2.6) for (let z = -2; z >= -11; z -= 3) { add(new THREE.PlaneGeometry(1.2, 1.2).rotateX(Math.PI/2), panelMat, x, RH - .01, z); panelSpots.push([x, z]); }
-collect = null;
-const wallM = M('#eef1f4', {roughness: .9}), navy = M('#17283d', {roughness: .8});
-add(new THREE.PlaneGeometry(RD, RH).rotateY(Math.PI/2), wallM, X0, RH/2, -RD/2);                       // left wall (solid)
-// front wall with the door opening; the TV side is a navy feature wall
-const DX = -4.3, DW = 1.2, DH = 2.5, T = .3;
-add(B(DX - DW/2 - X0, RH, T), [wallM, wallM, wallM, wallM, wallM, wallM], (X0 + DX - DW/2)/2, RH/2, 0);
-add(B(6 - (DX + DW/2), RH, T), [wallM, wallM, wallM, wallM, wallM, navy], (6 + DX + DW/2)/2, RH/2, 0);
-add(B(DW, RH - DH, T), wallM, DX, DH + (RH - DH)/2, 0);
-// glass walls: back and right, floor to ceiling, with thin mullions
-const glass = new THREE.MeshStandardMaterial({color: '#bcd8ef', transparent: true, opacity: .14, roughness: .05, metalness: .3, depthWrite: false});
-const mull = M('#3a4552', {roughness: .4, metalness: .6});
-add(new THREE.PlaneGeometry(RW, RH), glass, 0, RH/2, -RD);
-add(new THREE.PlaneGeometry(RD, RH).rotateY(-Math.PI/2), glass, 6, RH/2, -RD/2);
-for (let x = -6; x <= 6; x += 2) add(B(.08, RH, .08), mull, x, RH/2, -RD);
-for (let z = 0; z >= -12; z -= 2) add(B(.08, RH, .08), mull, 6, RH/2, z);
-add(B(RW, .12, .12), mull, 0, .06, -RD); add(B(.12, .12, RD), mull, 6, .06, -RD/2);
-add(B(RW, .1, .1), mull, 0, RH - .05, -RD); add(B(.1, .1, RD), mull, 6, RH - .05, -RD/2);
-
-// corridor outside the door
-add(new THREE.PlaneGeometry(3.4, 6).rotateX(-Math.PI/2), M('#9aa4ae', {roughness: .5}), DX, 0, 3.15);
-add(new THREE.PlaneGeometry(3.4, 6).rotateX(Math.PI/2), M('#e9edf1'), DX, 3, 3.15);
-add(new THREE.PlaneGeometry(6, 3).rotateY(Math.PI/2), M('#dfe4ea'), DX - 1.7, 1.5, 3.15);
-add(new THREE.PlaneGeometry(6, 3).rotateY(-Math.PI/2), M('#dfe4ea'), DX + 1.7, 1.5, 3.15);
-for (const z of [1.5, 4]) add(new THREE.PlaneGeometry(.6, .6).rotateX(Math.PI/2), panelMat, DX, 2.99, z);
-const corridorLight = new THREE.PointLight('#eef6ff', 8, 8, 1.5); corridorLight.position.set(DX, 2.7, 2.6); scene.add(corridorLight);
-// the office door: frosted glass with the name on it
-const doorTex = canvasTex(512, 1024, (g, w, h) => { g.fillStyle = '#dbe6ef'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff55'; g.fillRect(0, 0, w, h*.35);
-  g.fillStyle = '#17283d'; g.textAlign = 'center'; g.font = '700 64px "Inter Tight", sans-serif'; g.fillText('ONYX', w/2, 400); g.font = '500 26px "JetBrains Mono", monospace'; g.fillText('DEFI · DATA ANALYST', w/2, 450);
-  g.fillRect(w/2 - 40, 485, 80, 3); g.font = '600 34px "Inter Tight", sans-serif'; g.fillText('THE ATLAS', w/2, 545); });
-const hinge = new THREE.Group(); hinge.position.set(DX - DW/2, 0, .02); scene.add(hinge);
-add(B(DW, DH, .05), [mull, mull, mull, mull, new THREE.MeshStandardMaterial({map: doorTex, transparent: true, opacity: .92, roughness: .2}), new THREE.MeshStandardMaterial({map: doorTex, transparent: true, opacity: .92, roughness: .2})], DW/2, DH/2, 0, hinge);
-group('handle'); add(B(.04, .5, .06), M('#c7ccd2', {metalness: .9, roughness: .2}), DW - .12, 1.1, .06, hinge); collect = null;
-add(B(DW + .16, .08, .34), mull, DX, DH + .04, 0); add(B(.08, DH, .34), mull, DX - DW/2 - .04, DH/2, 0); add(B(.08, DH, .34), mull, DX + DW/2 + .04, DH/2, 0);
-
-// --- the TV on the navy wall
-const tvTex = canvasTex(1600, 900, (g, w, h) => { g.fillStyle = '#0b1626'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d3350'; g.fillRect(0, 70, w, 2);
-  g.fillStyle = '#e8f1fb'; g.font = '700 26px "Inter Tight", sans-serif'; g.fillText('THE', 50, 46); g.fillStyle = '#7cc4ff'; g.fillText('ATLAS', 110, 46);
-  g.fillStyle = '#7cc4ff'; g.font = '500 20px "JetBrains Mono", monospace'; g.fillText('ONYX · DATA DESK', 50, 190);
-  g.fillStyle = '#e8f1fb'; g.font = '700 120px "Inter Tight", sans-serif'; g.fillText('The Atlas', 46, 320);
-  g.fillStyle = '#b8cbe0'; g.font = '400 30px "Inter Tight", sans-serif'; g.fillText('Free (CC0) NFT collections, read like data.', 50, 400);
-  g.strokeStyle = '#1d3350'; g.lineWidth = 2; ['collections', 'pieces read', 'ways to read each'].forEach((l, i) => { g.strokeRect(50 + i*260, 470, 230, 120);
-    g.fillStyle = '#fff'; g.font = '700 50px "Inter Tight"'; g.fillText(String([A.cols.length, total.toLocaleString(), 4][i]), 74 + i*260, 540); g.fillStyle = '#8ea7c2'; g.font = '400 22px "Inter Tight"'; g.fillText(l, 74 + i*260, 572); }); });
-const TVW = 3.3, TVH = TVW * 9/16, TVY = 1.85, TVZ = -.2;
-group('tvframe'); add(B(TVW + .08, TVH + .08, .07), M('#0a0d12', {roughness: .3, metalness: .5}), CX, TVY, TVZ + .02); collect = null;
-const tvScreen = add(new THREE.PlaneGeometry(TVW, TVH).rotateY(Math.PI), new THREE.MeshBasicMaterial({map: tvTex}), CX, TVY, TVZ - .02);
-const tvGlow = new THREE.PointLight('#6aa8ff', 3, 6, 2); tvGlow.position.set(CX, TVY, -1.2); scene.add(tvGlow);
-// backlight behind the TV: a soft wash on the wall in the colour of whatever collection is open
-const glowTex = canvasTex(256, 160, (g, w, h) => { const gr = g.createRadialGradient(w/2, h/2, 10, w/2, h/2, w/2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.55, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-const glowMat = new THREE.MeshBasicMaterial({map: glowTex, color: '#4f8dff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .9});
-add(new THREE.PlaneGeometry(TVW * 1.75, TVH * 1.9).rotateY(Math.PI), glowMat, CX, TVY, -.151);
-const glowLight = new THREE.PointLight('#4f8dff', 5, 5, 1.6); glowLight.position.set(CX, TVY, -.55); scene.add(glowLight);
-const glowTarget = new THREE.Color('#4f8dff');
-window.__glow = rgb => { if (!rgb) return glowTarget.set('#4f8dff'); const c = new THREE.Color(...rgb), hsl = {}; c.getHSL(hsl); glowTarget.setHSL(hsl.h, Math.max(hsl.s, .7), .55); };
-// media console under it
-group('console');
-add(B(3.6, .5, .45), M('#2b2f36', {roughness: .5}), CX, .25, -.42); add(B(3.6, .03, .47), M('#b39470', {roughness: .5}), CX, .51, -.42);
-add(new THREE.CylinderGeometry(.1, .08, .3, 16), M('#e9ecef', {roughness: .4}), CX - 1.4, .67, -.42);
-add(B(.5, .06, .2), M('#ccd2d8'), CX + 1.3, .55, -.42);
-collect = null;
-
-// --- the portrait of Onyx on the left wall
-const pic = new THREE.TextureLoader().load('onyx.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; });
-const PX = -2.05, PZ = -.15;          // on the TV wall, just right of the screen (seen from the chair)
-group('portrait'); add(B(1.42, 1.42, .06), M('#111418', {roughness: .4, metalness: .4}), PX, 1.95, PZ - .03);
-add(new THREE.PlaneGeometry(1.2, 1.2).rotateY(Math.PI), new THREE.MeshStandardMaterial({map: pic, roughness: .6}), PX, 1.95, PZ - .065);
-collect = null;
-const plateTex = canvasTex(512, 128, (g, w, h) => { g.fillStyle = '#c9a25c'; g.fillRect(0, 0, w, h); g.fillStyle = '#3b2a10'; g.textAlign = 'center';
-  g.font = '700 46px "Inter Tight", sans-serif'; g.fillText('ONYX', w/2, 62); g.font = '500 22px "JetBrains Mono", monospace'; g.fillText('DEFI · DATA ANALYST', w/2, 100); });
-add(new THREE.PlaneGeometry(.6, .15).rotateY(Math.PI), M('#fff', {map: plateTex, metalness: .5, roughness: .35}), PX, 1.1, PZ - .02);
-const picLight = new THREE.SpotLight('#fff4e2', 10, 5, .5, .5, 1.5); picLight.position.set(PX, 3.4, PZ - 1.3); picLight.target.position.set(PX, 1.9, PZ); scene.add(picLight, picLight.target);
-
-// --- desk and everything on it
-group('furniture');
-const desk = new THREE.Group(); desk.position.set(CX, 0, -7.6); scene.add(desk);
-const walnut = M('#5b3a26', {roughness: .45}), steel = M('#2a2f36', {roughness: .35, metalness: .7});
-add(B(2.4, .06, 1.1), walnut, 0, .75, 0, desk);
-add(B(2.2, .5, .04), walnut, 0, .47, .5, desk);
-for (const x of [-1.1, 1.1]) { add(B(.06, .72, 1.0), steel, x, .36, 0, desk); }
-add(B(.55, .55, .9), M('#2f343b', {roughness: .5}), -.75, .3, -.02, desk);       // drawer unit
-for (const y of [.18, .4]) add(B(.25, .02, .02), M('#b8bfc7', {metalness: .9, roughness: .2}), -.75, y, -.48, desk);
-const onDesk = .78;
-// laptop with a live-looking chart
-const chartTex = canvasTex(640, 400, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f6f43'; g.fillRect(0, 0, w, 26);
-  g.fillStyle = '#fff'; g.font = '600 14px sans-serif'; g.fillText('collection_report.xlsx', 12, 18);
-  g.strokeStyle = '#e3e7eb'; for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x, 26); g.lineTo(x, 120); g.stroke(); } for (let y = 26; y < 120; y += 18) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-  g.fillStyle = '#5b6875'; g.font = '11px monospace'; for (let r = 0; r < 5; r++) for (let c = 0; c < 10; c++) g.fillText(String((r*37 + c*13) % 97), 8 + c*64, 40 + r*18);
-  g.strokeStyle = '#d8dee4'; for (let y = 150; y < 380; y += 46) { g.beginPath(); g.moveTo(30, y); g.lineTo(w - 20, y); g.stroke(); }
-  const pts = []; let v = 300; for (let x = 30; x <= w - 20; x += 15) { v += (Math.sin(x/40)*14 + (Math.random() - .45)*22); v = Math.max(170, Math.min(360, v)); pts.push([x, v]); }
-  g.beginPath(); g.moveTo(pts[0][0], 380); pts.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(pts.at(-1)[0], 380); g.fillStyle = '#2f7fe022'; g.fill();
-  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.strokeStyle = '#2f7fe0'; g.lineWidth = 3; g.stroke();
-  for (let i = 0; i < 10; i++) { g.fillStyle = i % 3 ? '#9cc6ea' : '#1f6f43'; const bh = 20 + Math.random()*60; g.fillRect(470 + i*14, 250 - bh, 10, bh); } });
-const laptop = new THREE.Group(); laptop.position.set(.45, onDesk, -.12); laptop.rotation.y = Math.PI + .25; desk.add(laptop);
-const alu = M('#c5cad0', {metalness: .8, roughness: .3});
-add(B(.36, .016, .25), alu, 0, .008, 0, laptop); add(B(.3, .002, .1), M('#2a2f36'), 0, .017, .03, laptop);
-const lid = new THREE.Group(); lid.position.set(0, .016, -.125); lid.rotation.x = -.28; laptop.add(lid);
-add(B(.36, .23, .01), alu, 0, .115, 0, lid);
-add(new THREE.PlaneGeometry(.33, .205), new THREE.MeshBasicMaterial({map: chartTex}), 0, .118, .0055, lid);
-// nameplate (clickable → Telegram), readable from both sides
-const nameTex = canvasTex(512, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#e2c27f'); gr.addColorStop(1, '#b38a43'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#2b1d08'; g.textAlign = 'center'; g.font = '700 54px "Inter Tight", sans-serif'; g.fillText('ONYX', w/2, 66); g.font = '500 22px "JetBrains Mono", monospace'; g.fillText('DEFI · DATA ANALYST', w/2, 104); });
-const nameMat = new THREE.MeshStandardMaterial({map: nameTex, metalness: .55, roughness: .3, emissive: '#ffcf70', emissiveIntensity: 0});
-const nameplate = new THREE.Group(); nameplate.position.set(-.2, onDesk, .3); desk.add(nameplate);
-add(B(.5, .03, .09), M('#1a1d22', {roughness: .4}), 0, .015, 0, nameplate);
-const np1 = add(new THREE.PlaneGeometry(.46, .115), nameMat, 0, .085, -.03, nameplate); np1.rotation.set(-.35, Math.PI, 0);
-const np2 = add(new THREE.PlaneGeometry(.46, .115), nameMat, 0, .085, .03, nameplate); np2.rotation.set(-.35, 0, 0);
-add(B(.47, .12, .05), M('#1a1d22'), 0, .08, 0, nameplate).rotation.x = 0;
-const clickables = [np1, np2];
-// lamp
-const lampG = new THREE.Group(); lampG.position.set(-1.0, onDesk, .25); desk.add(lampG);
-add(new THREE.CylinderGeometry(.09, .1, .025, 24), steel, 0, .012, 0, lampG);
-const arm1 = add(new THREE.CylinderGeometry(.01, .01, .45, 8), steel, 0, .23, 0, lampG); arm1.rotation.z = .15;
-const arm2 = add(new THREE.CylinderGeometry(.01, .01, .35, 8), steel, .15, .48, -.06, lampG); arm2.rotation.set(.5, 0, -1.1);
-const head = add(new THREE.ConeGeometry(.07, .12, 20, 1, true), M('#1a1d22', {side: THREE.DoubleSide}), .3, .44, -.15, lampG); head.rotation.z = .3;
-add(new THREE.SphereGeometry(.03, 12, 8), new THREE.MeshBasicMaterial({color: '#fff8e8'}), .3, .41, -.15, lampG);
-const lampLight = new THREE.PointLight('#fff1d6', 2.5, 2.5, 1.6); lampLight.position.set(.3, .38, -.15); lampG.add(lampLight);
-// mug, pens, paperweight, papers, phone
-const mug = new THREE.Group(); mug.position.set(.0, onDesk, -.32); desk.add(mug);
-add(new THREE.CylinderGeometry(.04, .036, .1, 20), M('#f5f7f9', {roughness: .3}), 0, .05, 0, mug);
-add(new THREE.CylinderGeometry(.036, .036, .005, 20), M('#3a2416', {roughness: .2}), 0, .093, 0, mug);
-add(new THREE.TorusGeometry(.025, .007, 8, 16), M('#f5f7f9', {roughness: .3}), .045, .05, 0, mug).rotation.y = Math.PI/2;
-const pens = new THREE.Group(); pens.position.set(-.8, onDesk, -.05); desk.add(pens);
-add(new THREE.CylinderGeometry(.035, .035, .1, 20, 1, true), M('#2a2f36', {side: THREE.DoubleSide, metalness: .6, roughness: .3}), 0, .05, 0, pens);
-[['#1d4ed8', .2], ['#111', -.15], ['#c8a35a', .05]].forEach(([c, r], i) => { const p = add(new THREE.CylinderGeometry(.005, .005, .15, 8), M(c, {metalness: .5, roughness: .3}), (i - 1)*.012, .12, (i % 2)*.01, pens); p.rotation.z = r; p.rotation.x = r * .5; });
-add(new THREE.SphereGeometry(.045, 24, 16), new THREE.MeshPhysicalMaterial({color: '#9fd0ff', transmission: .9, roughness: .05, thickness: .08, transparent: true, opacity: .75}), .95, onDesk + .045, -.3, desk);
-for (let i = 0; i < 4; i++) { const p = add(B(.21, .004, .297), M(i === 3 ? '#fdfdfd' : '#eef1f4', {roughness: .9}), -.15, onDesk + .002 + i*.004, -.15, desk); p.rotation.y = .15 + i*.05; }
-add(B(.08, .008, .16), M('#111', {roughness: .2, metalness: .4}), .2, onDesk + .004, -.38, desk).rotation.y = .3;
-
-// CEO chair (we sit in it) and two guest chairs
-function chair(x, z, face, high){ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = face; scene.add(g); if (collect) collect.push(g);
-  const lea = M(high ? '#16191e' : '#2c3e55', {roughness: .5});
-  add(B(.6, .1, .56), lea, 0, .5, 0, g); add(B(.58, high ? .95 : .55, .1), lea, 0, high ? 1.02 : .82, -.28, g);
-  add(new THREE.CylinderGeometry(.035, .035, .42, 10), steel, 0, .25, 0, g);
-  for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; const leg = add(B(.04, .03, .32), steel, Math.sin(a)*.16, .05, Math.cos(a)*.16, g); leg.rotation.y = a; }
-  if (high) { add(B(.06, .05, .4), lea, -.33, .72, -.02, g); add(B(.06, .05, .4), lea, .33, .72, -.02, g); }
-  return g; }
-chair(CX, -8.75, 0, true);
-chair(CX - .65, -6.4, Math.PI, false); chair(CX + .65, -6.4, Math.PI, false);
-// rug, plants, a lounge corner by the glass
-add(new THREE.PlaneGeometry(4.6, 3.8).rotateX(-Math.PI/2), M('#22364f', {roughness: 1}), CX, .005, -7.4);
-add(new THREE.PlaneGeometry(4.4, 3.6).rotateX(-Math.PI/2), M('#2c4562', {roughness: 1}), CX, .006, -7.4);
-function plant(x, z, s=1){ add(new THREE.CylinderGeometry(.22*s, .17*s, .5*s, 20), M('#e9ecef', {roughness: .5}), x, .25*s, z);
-  for (let i = 0; i < 9; i++) { const l = add(new THREE.SphereGeometry(.2*s, 8, 6), M(['#3e7a3a', '#4f8d45', '#2f6a33'][i%3], {roughness: .8}), x + Math.cos(i*2.1)*.18*s, (.75 + (i%3)*.25)*s, z + Math.sin(i*2.1)*.18*s); l.scale.set(1, 1.6, 1); } }
-plant(-5.4, -11.3, 1.2); plant(5.4, -.7, 1.1); plant(-5.4, -3.0, 1);
-add(B(2.2, .4, .85), M('#d8dde3', {roughness: .9}), 4.6, .2, -4.2).rotation.y = -Math.PI/2;
-add(B(.25, .75, 2.2), M('#d8dde3', {roughness: .9}), 5.6, .38, -4.2);
-add(new THREE.CylinderGeometry(.35, .35, .05, 24), walnut, 3.6, .45, -4.2); add(new THREE.CylinderGeometry(.03, .03, .42, 8), steel, 3.6, .22, -4.2);
-collect = null;
-
-// --- light: bright white and cool blue
-scene.add(new THREE.HemisphereLight('#ffd2b0', '#565b6c', .8));
-const sun = new THREE.DirectionalLight('#ff9a5c', 2.4); sun.position.set(45, 12, -80); scene.add(sun);
-for (const [x, z] of [[-3, -3], [2.5, -3], [-3, -9], [2.5, -9]]) { const l = new THREE.PointLight('#f2f8ff', 6, 9, 1.4); l.position.set(x, RH - .3, z); scene.add(l); }
-
-
-// --- a small frame on the desk showing the open collection's rarest piece, lit by the TV's colour
-const pieceCanvas = document.createElement('canvas'); pieceCanvas.width = 256; pieceCanvas.height = 316;
-const pieceTex = new THREE.CanvasTexture(pieceCanvas); pieceTex.colorSpace = THREE.SRGBColorSpace; pieceTex.anisotropy = 8;
-const pieceFrame = new THREE.Group(); pieceFrame.position.set(.9, onDesk, .2); pieceFrame.rotation.set(-.18, .55, 0, 'YXZ'); desk.add(pieceFrame);
-add(B(.25, .31, .018), M('#15181d', {roughness: .35, metalness: .4}), 0, .155, 0, pieceFrame);
-add(new THREE.PlaneGeometry(.22, .272).rotateY(Math.PI), new THREE.MeshStandardMaterial({map: pieceTex, roughness: .55}), 0, .155, -.0095, pieceFrame);
-add(B(.04, .16, .015), M('#15181d'), 0, .08, .07, pieceFrame).rotation.x = -.45;                 // easel stand
-const pieceLight = new THREE.PointLight('#4f8dff', 1.4, 1.4, 1.5); pieceLight.position.set(.75, onDesk + .45, -.15); desk.add(pieceLight);
-const spriteCache = {};
-window.__deskPiece = col => {
-  if (!col) return;
-  const draw = img => { const g = pieceCanvas.getContext('2d'), k = col.sprite.cols, cell = col.sprite.cell, c = col.top10[0].c;
-    g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 256, 316);
-    g.imageSmoothingEnabled = false; g.drawImage(img, (c % k) * cell, Math.floor(c / k) * cell, cell, cell, 12, 12, 232, 232);
-    g.fillStyle = '#1c2230'; g.font = '600 22px "Inter Tight", sans-serif'; g.textAlign = 'center'; g.fillText(col.title, 128, 276);
-    g.fillStyle = '#6b7487'; g.font = '500 15px "JetBrains Mono", monospace'; g.fillText(`RAREST · #${col.top10[0].id}`, 128, 300);
-    pieceTex.needsUpdate = true; };
-  const src = `${SPR}${col.slug}.jpg`;
-  if (spriteCache[src]?.complete) return draw(spriteCache[src]);
-  const img = spriteCache[src] = new Image(); img.onload = () => draw(img); img.src = src;
-};
-window.__deskPiece(A.cols[0]);
-
-/* ================= Blender models (made on Onyx's laptop, exported as .glb) replace the simple shapes ================= */
-const glbTex = t => { const c = t.clone(); c.flipY = false; c.needsUpdate = true; return c; };     // glTF UVs run the other way up
-const byName = (root, name, fn) => root.traverse(o => { if (o.isMesh && o.material && o.material.name === name) fn(o); });
-function windowShader(m){                     // windows follow the building's real size, whatever its scale
-  m.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vWp;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec3 vWp;\nvoid main() {').replace('#include <map_fragment>',
-      'vec4 sampledDiffuseColor = texture2D(map, vec2((vWp.x + vWp.z) / 14., vWp.y / 26.)); diffuseColor *= sampledDiffuseColor;');
-  }; return m; }
-const NAMES = ['desk','chair_exec','chair_guest','laptop','tv','console','nameplate','desk_lamp','desk_props','plant','sofa','coffee_table','ceiling_light','office_door','portrait_frame','tower_a','tower_b','tower_c'];
-const loader = new GLTFLoader();
-Promise.all(NAMES.map(n => loader.loadAsync('models/' + n + '.glb').then(g => [n, g.scene]))).then(list => {
-  const G = Object.fromEntries(list), put = (n, x, y, z, ry=0, parent=scene, s=1) => { const o = G[n].clone(true); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); parent.add(o); return o; };
-  for (const k in PH) if (k !== 'city') PH[k].forEach(m => m.parent && m.parent.remove(m));
-  // desk, its props, the laptop showing the chart, the clickable nameplate and the lamp
-  put('desk', 0, 0, 0, Math.PI, desk); put('desk_props', 0, 0, 0, Math.PI, desk);
-  const lap = put('laptop', .45, onDesk, -.1, Math.PI + .3, desk); byName(lap, 'Screen', o => o.material = new THREE.MeshBasicMaterial({map: glbTex(chartTex)}));
-  const np = put('nameplate', -.25, onDesk, .32, Math.PI, desk); clickables.length = 0;
-  np.traverse(o => { if (o.isMesh) clickables.push(o); }); byName(np, 'Brass', o => { nameMat.map = glbTex(nameTex); o.material = nameMat; });
-  put('desk_lamp', -1.0, onDesk, .25, 0, desk);
-  put('chair_exec', CX, 0, -8.75); put('chair_guest', CX - .65, 0, -6.4, Math.PI); put('chair_guest', CX + .65, 0, -6.4, Math.PI);
-  // TV: the frame from Blender, the website stays on the flat screen in front of it
-  const tvm = put('tv', CX, TVY - .96, TVZ + .012, Math.PI); byName(tvm, 'Screen', o => o.material = new THREE.MeshBasicMaterial({color: '#050a12'}));
-  put('console', CX, 0, -.42, Math.PI);
-  const pf = put('portrait_frame', PX, 1.95 - .71, PZ - .025, Math.PI); byName(pf, 'Portrait', o => o.material = new THREE.MeshStandardMaterial({map: glbTex(pic), roughness: .6}));
-  const door = put('office_door', DW / 2, 0, 0, 0, hinge); byName(door, 'DoorGlass', o => o.visible = false);   // the sign stays on its own panel
-  put('plant', -5.3, 0, -11.2, 0, scene, 1.15); put('plant', 5.35, 0, -.8, 1, scene, 1.05); put('plant', -5.4, 0, -3.0, 2);                       // clear of the door when it swings open
-  put('sofa', 5.1, 0, -4.2, -Math.PI / 2); put('coffee_table', 3.7, 0, -4.2);
-  panelSpots.forEach(([x, z]) => put('ceiling_light', x, RH, z));
-  for (const z of [1.5, 4]) put('ceiling_light', DX, 3, z, 0, scene, .5);
-  // the city: Blender towers scaled to each building's footprint, windows mapped in world space
-  const winMats = towerMats.map(m => windowShader(m.clone()));
-  const T = [['tower_a', 28, 180, 28], ['tower_b', 22, 130, 34], ['tower_c', 36, 90, 24]];
-  PH.city.forEach(m => m.parent && m.parent.remove(m));
-  towerSpec.forEach(({x, z, w, d, h, i}) => { const [n, tw, th, td] = T[i % 3]; const o = G[n].clone(true);
-    o.position.set(x, -110, z); o.scale.set(w / tw, h / th, d / td); o.traverse(c => { if (c.isMesh && c.material.name === 'Windows') c.material = winMats[i % 4]; }); scene.add(o); });
-  window.__office.models = true;
-}).catch(e => console.warn('Blender models not loaded, keeping simple shapes:', e));
-
-/* ================= camera moves ================= */
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const START = {pos: V(DX, 1.65, 4.4), look: V(DX, 1.5, 0)};
-const camPath = new THREE.CatmullRomCurve3([START.pos, V(DX, 1.65, .9), V(-3.3, 1.62, -2.8), V(-1.6, 1.56, -6.3), V(-.4, 1.42, -9.3), V(CX, 1.28, -8.78)], false, 'centripetal');
-const lookPath = new THREE.CatmullRomCurve3([START.look, V(-3.2, 1.7, -8), V(-1.2, 1.9, -14), V(-4.5, 1.7, -12), V(3.4, 1.3, -8.8), V(CX, 1.3, 0)], false, 'centripetal');
-const SEAT = {pos: camPath.getPoint(1), look: V(CX, 1.3, 0)};
-function tvCam(){ const t = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  const d = Math.max((TVW / .78) / (2*t*camera.aspect), (TVH / .8) / (2*t));
-  return {pos: V(CX, TVY, TVZ - d), look: V(CX, TVY, TVZ)}; }
-const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
-const easeOut = t => 1 - Math.pow(1 - t, 3);
-const soft = t => -(Math.cos(Math.PI * t) - 1) / 2;                 // gentle start and finish
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a)/(b - a))); return t*t*(3 - 2*t); };
-const DOOR = .9, WALK = 5.6, HOLD = 2.2, ZOOM = 1.7;
-let state = 'door', clock = 0, idle = 0, last = performance.now(), from = null, to = null;
-const look = new THREE.Vector3();
-const hint = document.getElementById('hint'), tip = document.getElementById('tip'), back = document.getElementById('back');
-camera.position.copy(START.pos); camera.lookAt(START.look);
-
-function placeTV(){                                     // lay the HTML screen exactly over the 3D screen
-  const corners = [V(CX - TVW/2, TVY + TVH/2, TVZ - .016), V(CX + TVW/2, TVY - TVH/2, TVZ - .016)].map(p => p.project(camera));
-  const xs = corners.map(c => (c.x + 1)/2 * innerWidth), ys = corners.map(c => (1 - c.y)/2 * innerHeight);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  Object.assign(tvEl.style, {left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px', fontSize: ((x1 - x0) / 62) + 'px'});
-}
-function move(target, next, dur){ from = {pos: camera.position.clone(), look: look.clone()}; to = target; state = 'moving'; clock = 0; move.next = next; move.dur = dur; }
-function enter(){ if (state !== 'door') return; state = 'walk'; clock = 0; hint.style.opacity = 0; }
-function zoomIn(){ move(tvCam(), 'tv', ZOOM); }
-function sitBack(){ tvEl.classList.remove('on'); back.classList.remove('on'); move(SEAT, 'desk', 1.3); hint.textContent = 'Click the TV · or the nameplate to message Onyx'; }
-back.addEventListener('click', sitBack);
-
-const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let hover = null;
-function pick(e, list){ mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera); return ray.intersectObjects(list, false)[0]; }
-renderer.domElement.addEventListener('pointermove', e => {
-  if (state !== 'desk') { tip.style.opacity = 0; renderer.domElement.style.cursor = state === 'door' ? 'pointer' : 'default'; return; }
-  const h = pick(e, [...clickables, tvScreen]); hover = h ? h.object : null;
-  const onName = hover && clickables.includes(hover);
-  nameMat.emissiveIntensity = onName ? .55 : 0; tip.style.opacity = onName ? 1 : 0; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px';
-  renderer.domElement.style.cursor = hover ? 'pointer' : 'default';
-});
-renderer.domElement.addEventListener('click', e => {
-  if (state === 'door') return enter();
-  if (state === 'walk' || (state === 'moving' && move.next === 'hold')) { state = 'moving'; from = {pos: camera.position.clone(), look: look.clone()}; to = tvCam(); move.next = 'tv'; move.dur = 1.2; clock = 0; return; }
-  if (state === 'desk') { const h = pick(e, [...clickables, tvScreen]); if (!h) return;
-    if (clickables.includes(h.object)) window.open(TG, '_blank', 'noopener'); else { hint.style.opacity = 0; zoomIn(); } }
-});
-addEventListener('keydown', e => { if (state === 'door' && (e.key === 'Enter' || e.key === ' ')) enter(); if (e.key === 'Escape' && state === 'tv') sitBack(); });
-addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
-  if (state === 'tv') { const c = tvCam(); camera.position.copy(c.pos); camera.lookAt(c.look); placeTV(); } });
-
-function frame(now){
-  const dt = Math.min(.05, (now - last)/1000); last = now; idle += dt; clock += dt;
-  if (state === 'door') {
-    hinge.rotation.y = 0;
-    camera.position.set(DX, 1.65, 4.4); look.copy(START.look); camera.lookAt(look);
-  } else if (state === 'walk') {
-    hinge.rotation.y = Math.max(hinge.rotation.y, easeOut(smooth(0, DOOR, clock)) * 1.7);   // door swings open first
-    const t = soft(Math.min(1, Math.max(0, clock - DOOR*.6) / WALK)); const p = camPath.getPoint(t); look.copy(lookPath.getPoint(t));
-    const sit = t > .93 ? -Math.sin(smooth(.93, 1, t) * Math.PI) * .06 : 0;
-    camera.position.set(p.x, p.y + Math.sin(t*44) * .012 * (1 - t) + sit, p.z); camera.lookAt(look);
-    if (clock >= WALK + DOOR*.6) { state = 'hold'; clock = 0; }
-  } else if (state === 'hold') {                         // a beat to take in the desk, then the eye goes to the TV
-    if (clock >= HOLD) zoomIn();
-  } else if (state === 'moving') {
-    const k = soft(Math.min(1, clock / move.dur));
-    camera.position.lerpVectors(from.pos, to.pos, k); look.lerpVectors(from.look, to.look, k); camera.lookAt(look);
-    if (clock >= move.dur) { state = move.next;
-      if (state === 'tv') { placeTV(); tvEl.classList.add('on'); back.classList.add('on'); }
-      if (state === 'desk') { hint.style.opacity = 1; } }
-  }
-  if (state !== 'door') hinge.rotation.y = Math.max(hinge.rotation.y, 1.7);
-  glowMat.color.lerp(glowTarget, Math.min(1, dt * 3)); glowLight.color.copy(glowMat.color); pieceLight.color.copy(glowMat.color);
-  renderer.render(scene, camera);
-  requestAnimationFrame(frame);
-}
-window.__office = { enter, zoomIn, sitBack, get state(){ return state; } };
-requestAnimationFrame(frame);
 </script>
 </body>
 </html>
